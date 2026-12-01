@@ -1,0 +1,29 @@
+EXTENSION: RANDOM DRAWING GENERATOR
+
+Overview
+The random drawing feature creates a new drawing by generating the source code of a draw function, then loading that code into the editor. The generated code is ordinary code in the draw language, written in the same style as the built-in examples (helper functions, recursion, and a shape_slider that controls how much of the drawing appears). The result is a normal library drawing that can be edited, animated, and saved like any hand-written one.
+
+Parts of the feature
+1. "Random drawing..." menu entry. Located in the drawing menu at the top of the code panel, directly below the "New drawing..." entry. Choosing the entry starts the process; no drawing is created until a valid size has been entered. Choosing "New drawing..." continues to create a blank drawing by hand and remains separate.
+2. Size prompt. A dialog opens after the entry is chosen and asks for the max size. The dialog states the smallest allowed value (20) and the largest allowed value (500), which match the canvas coordinate range of -500 to 500, and starts with a suggested value of 300. A reply that is not a whole number within that range is rejected, and the dialog opens again with a note explaining the problem. Cancelling the dialog, or leaving the reply blank, changes nothing.
+3. Generator. Picks one of five styles at random: a spiral of segments, string art stretched between two arms, a branching tree, nested regular polygons, or a burst of spokes from a center. Every style also receives many other random parameters, such as the starting point, step length, line thickness, drawing time of each segment, and how quickly the slider adds detail. The styles are described below.
+4. Naming and storage. Each drawing is named after the style and a counter, for example random_tree_1 or random_polygons_2, and a name already in use is never reused or overwritten. The drawing is selected in the menu, the generated code appears in the editor, the animation starts from the beginning, and the drawing is saved in the browser library with all other drawings, so the drawing is still present after the page reloads.
+
+Styles and random angles
+Angles are random in every style, and an angle is never limited to a few preset values.
+- Spiral: each segment turns by a fixed angle from the one before. The angle is either a star-friendly fraction of a full turn (such as 2/5 or 3/7, which close into star shapes) or any angle from 20 to 160 degrees, turning either left or right. The starting direction is random, and segments grow, stay the same length, or shrink.
+- String art: two arms start at a random angle apart (between 40 and 150 degrees), with strings drawn between points along the arms. The arms are repeated 1, 2, 3, 4, 5, 6, or 8 times around the center by equal turns, which gives the drawing rotational symmetry.
+- Tree: the trunk leans by up to 25 degrees. Each branch turns by a separate random angle (12 to 60 degrees) and shrinks by a separate random ratio (58% to 82%). Some trees have a third branch that carries straight on.
+- Polygons: nested regular polygons with 3 to 8 sides, each ring twisted from the previous ring by a random angle of up to 40 degrees, and a random starting orientation.
+- Burst: spokes leave a center, each turned from the last by a random angle between 5 and 40 degrees, with lengths that repeat in a ramp from short to long.
+
+The draw language has whole numbers and no trigonometry, so a random angle is written into the code as a rotation: a pair of whole numbers (the cosine and sine of the angle, multiplied by 10,000) that a small generated turn function applies to a direction. The numbers are computed once during generation and appear in the code as fixed values that can be edited by hand.
+
+How max size works
+Max size is the largest absolute x or y coordinate of any point in the drawing, measured across the whole range of the shape slider, not only at the starting slider value. A larger value produces a larger drawing, and a smaller value produces a more compact one. Because recursion makes the true extent difficult to predict, the generator runs each candidate through the real parser and evaluator at slider values from 0 to 100, then rescales the candidate until the largest coordinate fits within the max size, typically between 70% and 100% of the requested value.
+
+How the shape slider applies
+The generated code turns shape_slider into a count, in the manner of the examples: more spiral turns, more strings, deeper branching, more polygon rings, or more spokes as the slider rises. These changes occur in steps, exactly as with hand-written drawings.
+
+Safeguards
+A candidate is rejected if the candidate fails to parse, produces an evaluation error at any sampled slider value, or draws more than 1,500 paths. Up to ten candidates are tried; if none qualifies, a single diagonal line sized to the max size is used instead. The generated code contains no calls to the random built-in, because such calls would redraw differently on every evaluation. All random choices are made once, at generation time, and written into the code as fixed numbers. Only the existing Point, Line, and Path types are used.
