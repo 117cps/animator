@@ -30,7 +30,8 @@ pub const public_url = "https://117cps.github.io/animator/"
 pub const include_app_in_gallery = False
 
 /// A link to your video from Problem 14, which anyone with the link can watch.
-pub const video_url = ""
+pub const video_url =
+  "https://drive.google.com/file/d/1gT7mP3gio7Lo26FjFq5wMA_KEwQK3px9/view?usp=sharing"
 
 /// Set to True if you would like your video included in the course gallery.
 pub const include_video_in_gallery = False
