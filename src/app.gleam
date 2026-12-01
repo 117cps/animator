@@ -24,7 +24,7 @@ import shape.{type Path}
 
 /// Your app's public address, once you've deployed it in Problem 13, such as
 /// "https://your-username.github.io/animator/".
-pub const public_url = ""
+pub const public_url = "https://117cps.github.io/animator/"
 
 /// Set to True if you would like your app's URL included in the course gallery.
 pub const include_app_in_gallery = False
@@ -245,10 +245,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         False -> #(Model(..model, playing: True), apply_speed(model.speed))
       }
 
-    ResetClock -> #(
-      model,
-      effect.from(fn(_dispatch) { render.reset_clock() }),
-    )
+    ResetClock -> #(model, effect.from(fn(_dispatch) { render.reset_clock() }))
 
     SelectDrawing(value) ->
       case value {
@@ -300,8 +297,13 @@ fn prompt_random_size(note: String) -> Result(Int, Nil) {
           Ok(size)
         _ ->
           prompt_random_size(
-            "\"" <> reply <> "\" is not a whole number from " <> smallest
-            <> " to " <> largest <> ". Please try again.\n\n",
+            "\""
+            <> reply
+            <> "\" is not a whole number from "
+            <> smallest
+            <> " to "
+            <> largest
+            <> ". Please try again.\n\n",
           )
       }
   }
@@ -370,8 +372,7 @@ fn view_anim(model: Model) -> Element(Msg) {
 fn view_error(model: Model) -> Element(Msg) {
   case model.error {
     None -> element.none()
-    Some(msg) ->
-      html.pre([attr.class("canvas-error")], [html.text(msg)])
+    Some(msg) -> html.pre([attr.class("canvas-error")], [html.text(msg)])
   }
 }
 
@@ -433,13 +434,10 @@ fn view_controls(model: Model) -> Element(Msg) {
           html.button(
             [
               attr.class("icon-btn"),
-              attr.attribute(
-                "title",
-                case model.playing {
-                  True -> "Pause"
-                  False -> "Play"
-                },
-              ),
+              attr.attribute("title", case model.playing {
+                True -> "Pause"
+                False -> "Play"
+              }),
               event.on_click(TogglePlay),
             ],
             [
